@@ -1,7 +1,7 @@
 package com.interview.app.scheduler;
 
-import com.interview.app.enums.OrderStatus;
-import com.interview.app.enums.PartnerStatus;
+import com.interview.app.enums.OrderStauts;
+import com.interview.app.enums.ParnterStatus;
 import com.interview.app.model.DeliveryPartner;
 import com.interview.app.model.Order;
 import com.interview.app.model.OrderEvent;
@@ -80,15 +80,15 @@ public class OrderTimeoutScheduler {
             return false;
         }
 
-        OrderStatus status = order.getStatus();
-        if (status != OrderStatus.CREATED
-                && status != OrderStatus.QUEUED
-                && status != OrderStatus.ASSIGNED) {
+        OrderStauts status = order.getStatus();
+        if (status != OrderStauts.CREATED
+                && status != OrderStauts.QUEUED
+                && status != OrderStauts.ASSIGNED) {
             return false;
         }
 
         DeliveryPartner partner = null;
-        if (status == OrderStatus.ASSIGNED) {
+        if (status == OrderStauts.ASSIGNED) {
             String partnerId = order.getPartnerId();
             if (partnerId == null) {
                 throw new IllegalStateException("Assigned order has no delivery partner");
@@ -97,7 +97,7 @@ public class OrderTimeoutScheduler {
                     .orElseThrow(() -> new NoSuchElementException(
                             "Delivery partner not found: " + partnerId));
             if (!orderId.equals(partner.getActiveOrderId())
-                    || partner.getStatus() != PartnerStatus.BUSY) {
+                    || partner.getStatus() != ParnterStatus.BUSY) {
                 throw new IllegalStateException("Assigned order and partner state do not match");
             }
         }

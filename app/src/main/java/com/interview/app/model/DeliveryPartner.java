@@ -1,6 +1,6 @@
 package com.interview.app.model;
 
-import com.interview.app.enums.PartnerStatus;
+import com.interview.app.enums.ParnterStatus;
 
 import java.util.UUID;
 
@@ -8,7 +8,7 @@ public class DeliveryPartner {
 
     private final String partnerId;
     private final String name;
-    private PartnerStatus status;
+    private ParnterStatus status;
     private String activeOrderId;
     private int completedDeliveries;
     private double totalRating;
@@ -20,30 +20,30 @@ public class DeliveryPartner {
         }
         this.partnerId = UUID.randomUUID().toString();
         this.name = name.trim();
-        this.status = PartnerStatus.AVAILABLE;
+        this.status = ParnterStatus.AVAILABLE;
     }
 
     public synchronized void assignOrder(String orderId) {
         if (orderId == null || orderId.isBlank()) {
             throw new IllegalArgumentException("Order ID must not be blank");
         }
-        if (status != PartnerStatus.AVAILABLE) {
+        if (status != ParnterStatus.AVAILABLE) {
             throw new IllegalStateException("Partner is not available");
         }
         this.activeOrderId = orderId;
-        this.status = PartnerStatus.BUSY;
+        this.status = ParnterStatus.BUSY;
     }
 
     public synchronized void releaseOrder(String orderId) {
         requireActiveOrder(orderId);
         this.activeOrderId = null;
-        this.status = PartnerStatus.AVAILABLE;
+        this.status = ParnterStatus.AVAILABLE;
     }
 
     public synchronized void completeOrder(String orderId) {
         requireActiveOrder(orderId);
         this.activeOrderId = null;
-        this.status = PartnerStatus.AVAILABLE;
+        this.status = ParnterStatus.AVAILABLE;
         this.completedDeliveries++;
     }
 
@@ -69,7 +69,7 @@ public class DeliveryPartner {
         return name;
     }
 
-    public synchronized PartnerStatus getStatus() {
+    public synchronized ParnterStatus getStatus() {
         return status;
     }
 

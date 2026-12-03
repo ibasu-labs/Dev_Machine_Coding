@@ -1,6 +1,6 @@
 package com.interview.app.notification;
 
-import com.interview.app.enums.OrderStatus;
+import com.interview.app.enums.OrderStauts;
 import com.interview.app.model.Order;
 import com.interview.app.model.OrderEvent;
 import com.interview.app.repository.OrderRepository;
@@ -44,10 +44,10 @@ public class NotificationService {
                 .orElseThrow(() -> new NoSuchElementException(
                         "Order not found for event: " + event.getOrderId()));
         notifyCustomer(order.getCustomerId(), event);
-        boolean partnerShouldBeNotified = event.getEventType() == OrderStatus.ASSIGNED
-                || event.getEventType() == OrderStatus.PICKED_UP
-                || event.getEventType() == OrderStatus.DELIVERED
-                || (event.getEventType() == OrderStatus.CANCELLED
+        boolean partnerShouldBeNotified = event.getEventType() == OrderStauts.ASSIGNED
+                || event.getEventType() == OrderStauts.PICKED_UP
+                || event.getEventType() == OrderStauts.DELIVERED
+                || (event.getEventType() == OrderStauts.CANCELLED
                         && order.getPartnerId() != null);
         if (partnerShouldBeNotified) {
             notifyPartner(order.getPartnerId(), event);

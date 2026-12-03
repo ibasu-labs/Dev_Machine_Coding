@@ -1,6 +1,6 @@
 package com.interview.app.repository;
 
-import com.interview.app.enums.PartnerStatus;
+import com.interview.app.enums.ParnterStatus;
 import com.interview.app.model.DeliveryPartner;
 import org.springframework.stereotype.Repository;
 
@@ -32,7 +32,7 @@ public class PartnerRepository {
 
     public Optional<DeliveryPartner> findAvailable() {
         return partners.values().stream()
-                .filter(partner -> partner.getStatus() == PartnerStatus.AVAILABLE)
+                .filter(partner -> partner.getStatus() == ParnterStatus.AVAILABLE)
                 .findFirst();
     }
 

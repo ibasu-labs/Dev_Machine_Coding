@@ -1,6 +1,6 @@
 package com.interview.app.model;
 
-import com.interview.app.enums.OrderStatus;
+import com.interview.app.enums.OrderStauts;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,22 +13,22 @@ class OrderLifecycleTests {
     void successfulTransitionsUpdateTimestampsAndCreateEvents() {
         Order order = new Order("customer-1", "item-1", "Coffee");
 
-        assertEquals(OrderStatus.CREATED, order.getStatus());
-        assertEquals(OrderStatus.QUEUED, order.queue().getEventType());
-        assertEquals(OrderStatus.ASSIGNED, order.assignTo("partner-1").getEventType());
+        assertEquals(OrderStauts.CREATED, order.getStatus());
+        assertEquals(OrderStauts.QUEUED, order.queue().getEventType());
+        assertEquals(OrderStauts.ASSIGNED, order.assignTo("partner-1").getEventType());
         assertNotNull(order.getAssignedAt());
-        assertEquals(OrderStatus.PICKED_UP, order.pickUp().getEventType());
+        assertEquals(OrderStauts.PICKED_UP, order.pickUp().getEventType());
         assertNotNull(order.getPickedUpAt());
-        assertEquals(OrderStatus.DELIVERED, order.deliver().getEventType());
+        assertEquals(OrderStauts.DELIVERED, order.deliver().getEventType());
         assertNotNull(order.getDeliveredAt());
-        assertEquals(OrderStatus.DELIVERED, order.getStatus());
+        assertEquals(OrderStauts.DELIVERED, order.getStatus());
     }
 
     @Test
     void assignmentIsAllowedDirectlyFromCreated() {
         Order order = new Order("customer-1", "item-1", "Coffee");
 
-        assertEquals(OrderStatus.ASSIGNED, order.assignTo("partner-1").getEventType());
+        assertEquals(OrderStauts.ASSIGNED, order.assignTo("partner-1").getEventType());
         assertEquals("partner-1", order.getPartnerId());
     }
 
@@ -37,7 +37,7 @@ class OrderLifecycleTests {
         Order assignedOrder = new Order("customer-1", "item-1", "Coffee");
         assignedOrder.queue();
         assignedOrder.assignTo("partner-1");
-        assertEquals(OrderStatus.CANCELLED, assignedOrder.cancel().getEventType());
+        assertEquals(OrderStauts.CANCELLED, assignedOrder.cancel().getEventType());
 
         Order pickedUpOrder = new Order("customer-2", "item-2", "Tea");
         pickedUpOrder.queue();

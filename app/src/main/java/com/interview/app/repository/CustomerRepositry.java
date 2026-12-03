@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
-public class CustomerRepository {
+public class CustomerRepositry {
 
     private final ConcurrentHashMap<String, Customer> customers = new ConcurrentHashMap<>();
 

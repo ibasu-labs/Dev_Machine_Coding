@@ -1,6 +1,6 @@
 package com.interview.app.model;
 
-import com.interview.app.enums.OrderStatus;
+import com.interview.app.enums.OrderStauts;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -13,7 +13,7 @@ public class Order {
     private final String itemName;
     private final Instant createdAt;
     private String partnerId;
-    private OrderStatus status;
+    private OrderStauts status;
     private Instant assignedAt;
     private Instant pickedUpAt;
     private Instant deliveredAt;
@@ -31,51 +31,51 @@ public class Order {
             throw new IllegalArgumentException("Creation timestamp must not be null");
         }
         this.createdAt = createdAt;
-        this.status = OrderStatus.CREATED;
+        this.status = OrderStauts.CREATED;
     }
 
     public synchronized OrderEvent queue() {
-        transitionFrom(OrderStatus.CREATED);
-        this.status = OrderStatus.QUEUED;
+        transitionFrom(OrderStauts.CREATED);
+        this.status = OrderStauts.QUEUED;
         return event("Order added to dispatch queue");
     }
 
     public synchronized OrderEvent assignTo(String partnerId) {
-        if (status != OrderStatus.CREATED && status != OrderStatus.QUEUED) {
+        if (status != OrderStauts.CREATED && status != OrderStauts.QUEUED) {
             throw new IllegalStateException(
                     "Order cannot be assigned from state " + status);
         }
         this.partnerId = requireText(partnerId, "Partner ID");
         this.assignedAt = Instant.now();
-        this.status = OrderStatus.ASSIGNED;
+        this.status = OrderStauts.ASSIGNED;
         return event("Order assigned to delivery partner");
     }
 
     public synchronized OrderEvent pickUp() {
-        transitionFrom(OrderStatus.ASSIGNED);
+        transitionFrom(OrderStauts.ASSIGNED);
         this.pickedUpAt = Instant.now();
-        this.status = OrderStatus.PICKED_UP;
+        this.status = OrderStauts.PICKED_UP;
         return event("Order picked up by delivery partner");
     }
 
     public synchronized OrderEvent deliver() {
-        transitionFrom(OrderStatus.PICKED_UP);
+        transitionFrom(OrderStauts.PICKED_UP);
         this.deliveredAt = Instant.now();
-        this.status = OrderStatus.DELIVERED;
+        this.status = OrderStauts.DELIVERED;
         return event("Order delivered");
     }
 
     public synchronized OrderEvent cancel() {
-        if (status != OrderStatus.CREATED
-                && status != OrderStatus.QUEUED
-                && status != OrderStatus.ASSIGNED) {
+        if (status != OrderStauts.CREATED
+                && status != OrderStauts.QUEUED
+                && status != OrderStauts.ASSIGNED) {
             throw new IllegalStateException("Order cannot be cancelled from state " + status);
         }
-        this.status = OrderStatus.CANCELLED;
+        this.status = OrderStauts.CANCELLED;
         return event("Order cancelled");
     }
 
-    private void transitionFrom(OrderStatus expectedStatus) {
+    private void transitionFrom(OrderStauts expectedStatus) {
         if (status != expectedStatus) {
             throw new IllegalStateException(
                     "Expected order state " + expectedStatus + " but was " + status);
@@ -113,7 +113,7 @@ public class Order {
         return partnerId;
     }
 
-    public synchronized OrderStatus getStatus() {
+    public synchronized OrderStauts getStatus() {
         return status;
     }
 

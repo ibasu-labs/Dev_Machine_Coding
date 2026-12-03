@@ -1,7 +1,7 @@
 package com.interview.app.runner;
 
-import com.interview.app.enums.OrderStatus;
-import com.interview.app.enums.PartnerStatus;
+import com.interview.app.enums.OrderStauts;
+import com.interview.app.enums.ParnterStatus;
 import com.interview.app.model.Customer;
 import com.interview.app.model.DeliveryPartner;
 import com.interview.app.model.Order;
@@ -52,10 +52,10 @@ public class DemoRunner implements CommandLineRunner {
                 orderService.placeOrder(customers.get(0).getCustomerId(), "item-104", "Milk"),
                 orderService.placeOrder(customers.get(1).getCustomerId(), "item-105", "Apples"));
 
-        requireCount(orders, OrderStatus.ASSIGNED, 2, "initial assignments");
-        requireCount(orders, OrderStatus.QUEUED, 3, "initial queue");
+        requireCount(orders, OrderStauts.ASSIGNED, 2, "initial assignments");
+        requireCount(orders, OrderStauts.QUEUED, 3, "initial queue");
         long busyPartners = partners.stream()
-                .filter(partner -> partner.getStatus() == PartnerStatus.BUSY)
+                .filter(partner -> partner.getStatus() == ParnterStatus.BUSY)
                 .count();
         if (busyPartners != 2) {
             throw new IllegalStateException("Expected both delivery partners to be assigned");
@@ -65,8 +65,8 @@ public class DemoRunner implements CommandLineRunner {
         Order cancelledOrder = orders.get(0);
         orderService.cancelOrder(
                 cancelledOrder.getCustomerId(), cancelledOrder.getOrderId());
-        if (cancelledOrder.getStatus() != OrderStatus.CANCELLED
-                || orders.get(2).getStatus() != OrderStatus.ASSIGNED) {
+        if (cancelledOrder.getStatus() != OrderStauts.CANCELLED
+                || orders.get(2).getStatus() != OrderStauts.ASSIGNED) {
             throw new IllegalStateException("Cancellation did not dispatch the next queued order");
         }
         System.out.println("Cancelled order " + cancelledOrder.getOrderId()
@@ -89,7 +89,7 @@ public class DemoRunner implements CommandLineRunner {
 
         orderService.deliverOrder(
                 deliveredOrder.getPartnerId(), deliveredOrder.getOrderId());
-        if (orders.get(3).getStatus() != OrderStatus.ASSIGNED) {
+        if (orders.get(3).getStatus() != OrderStauts.ASSIGNED) {
             throw new IllegalStateException("Delivery did not dispatch the next queued order");
         }
 
@@ -119,7 +119,7 @@ public class DemoRunner implements CommandLineRunner {
     }
 
     private static void requireCount(
-            List<Order> orders, OrderStatus status, long expected, String description) {
+            List<Order> orders, OrderStauts status, long expected, String description) {
         long actual = orders.stream().filter(order -> order.getStatus() == status).count();
         if (actual != expected) {
             throw new IllegalStateException(

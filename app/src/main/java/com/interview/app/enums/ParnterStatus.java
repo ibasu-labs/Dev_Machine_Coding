@@ -1,6 +1,6 @@
 package com.interview.app.enums;
 
-public enum PartnerStatus {
+public enum ParnterStatus {
     AVAILABLE,
     BUSY
 }

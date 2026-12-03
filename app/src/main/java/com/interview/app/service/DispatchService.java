@@ -1,7 +1,7 @@
 package com.interview.app.service;
 
-import com.interview.app.enums.OrderStatus;
-import com.interview.app.enums.PartnerStatus;
+import com.interview.app.enums.OrderStauts;
+import com.interview.app.enums.ParnterStatus;
 import com.interview.app.model.DeliveryPartner;
 import com.interview.app.model.Order;
 import com.interview.app.model.OrderEvent;
@@ -57,7 +57,7 @@ public class DispatchService {
 
     public List<OrderEvent> enqueueWhileLocked(Order order) {
         assertLockHeld();
-        if (order.getStatus() != OrderStatus.QUEUED) {
+        if (order.getStatus() != OrderStauts.QUEUED) {
             throw new IllegalStateException("Only queued orders can enter the dispatch queue");
         }
         if (!queuedOrderIds.add(order.getOrderId())) {
@@ -81,7 +81,7 @@ public class DispatchService {
         while (!pendingOrderIds.isEmpty()) {
             String orderId = pendingOrderIds.peekFirst();
             Optional<Order> maybeOrder = orderRepository.findById(orderId);
-            if (maybeOrder.isEmpty() || maybeOrder.get().getStatus() != OrderStatus.QUEUED) {
+            if (maybeOrder.isEmpty() || maybeOrder.get().getStatus() != OrderStauts.QUEUED) {
                 pendingOrderIds.removeFirst();
                 queuedOrderIds.remove(orderId);
                 continue;
@@ -94,12 +94,12 @@ public class DispatchService {
 
             Order order = maybeOrder.get();
             DeliveryPartner partner = maybePartner.get();
-            if (order.getStatus() != OrderStatus.QUEUED) {
+            if (order.getStatus() != OrderStauts.QUEUED) {
                 pendingOrderIds.removeFirst();
                 queuedOrderIds.remove(orderId);
                 continue;
             }
-            if (partner.getStatus() != PartnerStatus.AVAILABLE) {
+            if (partner.getStatus() != ParnterStatus.AVAILABLE) {
                 break;
             }
 

@@ -1,14 +1,14 @@
 package com.interview.app.service;
 
-import com.interview.app.enums.OrderStatus;
-import com.interview.app.enums.PartnerStatus;
+import com.interview.app.enums.OrderStauts;
+import com.interview.app.enums.ParnterStatus;
 import com.interview.app.model.Customer;
 import com.interview.app.model.DeliveryPartner;
 import com.interview.app.model.Order;
 import com.interview.app.model.OrderEvent;
 import com.interview.app.service.RatingService;
 import com.interview.app.notification.NotificationService;
-import com.interview.app.repository.CustomerRepository;
+import com.interview.app.repository.CustomerRepositry;
 import com.interview.app.repository.OrderRepository;
 import com.interview.app.repository.PartnerRepository;
 import com.interview.app.scheduler.OrderTimeoutScheduler;
@@ -49,15 +49,15 @@ class OrderDispatchTests {
                     customer.getCustomerId(), "item-1", "Coffee");
             Order second = system.orderService.placeOrder(
                     customer.getCustomerId(), "item-2", "Tea");
-            assertEquals(OrderStatus.ASSIGNED, first.getStatus());
-            assertEquals(OrderStatus.QUEUED, second.getStatus());
+            assertEquals(OrderStauts.ASSIGNED, first.getStatus());
+            assertEquals(OrderStauts.QUEUED, second.getStatus());
 
             system.orderService.cancelOrder(customer.getCustomerId(), first.getOrderId());
 
-            assertEquals(OrderStatus.CANCELLED, first.getStatus());
-            assertEquals(OrderStatus.ASSIGNED, second.getStatus());
+            assertEquals(OrderStauts.CANCELLED, first.getStatus());
+            assertEquals(OrderStauts.ASSIGNED, second.getStatus());
             assertEquals(second.getOrderId(), partner.getActiveOrderId());
-            assertEquals(PartnerStatus.BUSY, partner.getStatus());
+            assertEquals(ParnterStatus.BUSY, partner.getStatus());
             assertEquals(0, system.dispatchService.getPendingOrderCount());
             assertEquals(3, system.orderService.getOrderEvents(first.getOrderId()).size());
             assertThrows(
@@ -81,7 +81,7 @@ class OrderDispatchTests {
                     () -> system.orderService.cancelOrder(
                             other.getCustomerId(), order.getOrderId()));
 
-            assertEquals(OrderStatus.ASSIGNED, order.getStatus());
+            assertEquals(OrderStauts.ASSIGNED, order.getStatus());
             assertEquals(order.getOrderId(), partner.getActiveOrderId());
             system.orderService.cancelOrder(owner.getCustomerId(), order.getOrderId());
         }
@@ -107,8 +107,8 @@ class OrderDispatchTests {
 
             system.orderService.deliverOrder(partner.getPartnerId(), order.getOrderId());
 
-            assertEquals(OrderStatus.DELIVERED, order.getStatus());
-            assertEquals(PartnerStatus.AVAILABLE, partner.getStatus());
+            assertEquals(OrderStauts.DELIVERED, order.getStatus());
+            assertEquals(ParnterStatus.AVAILABLE, partner.getStatus());
             assertNull(partner.getActiveOrderId());
             assertEquals(1, partner.getCompletedDeliveries());
             assertThrows(
@@ -162,7 +162,7 @@ class OrderDispatchTests {
             assertThrows(
                     NoSuchElementException.class,
                     () -> system.partnerService.getPartner("missing-partner"));
-            assertEquals(PartnerStatus.BUSY, assignedPartner.getStatus());
+            assertEquals(ParnterStatus.BUSY, assignedPartner.getStatus());
         }
     }
 
@@ -179,12 +179,12 @@ class OrderDispatchTests {
 
             clock.advance(Duration.ofMinutes(29));
             assertFalse(system.timeoutScheduler.processTimeout(expiring.getOrderId()));
-            assertEquals(OrderStatus.ASSIGNED, expiring.getStatus());
+            assertEquals(OrderStauts.ASSIGNED, expiring.getStatus());
             clock.advance(Duration.ofMinutes(1));
 
             assertTrue(system.timeoutScheduler.processTimeout(expiring.getOrderId()));
-            assertEquals(OrderStatus.CANCELLED, expiring.getStatus());
-            assertEquals(OrderStatus.ASSIGNED, queued.getStatus());
+            assertEquals(OrderStauts.CANCELLED, expiring.getStatus());
+            assertEquals(OrderStauts.ASSIGNED, queued.getStatus());
             assertEquals(queued.getOrderId(), partner.getActiveOrderId());
         }
     }
@@ -201,8 +201,8 @@ class OrderDispatchTests {
 
             assertTrue(system.timeoutScheduler.processTimeout(order.getOrderId()));
 
-            assertEquals(OrderStatus.CANCELLED, order.getStatus());
-            assertEquals(PartnerStatus.AVAILABLE, partner.getStatus());
+            assertEquals(OrderStauts.CANCELLED, order.getStatus());
+            assertEquals(ParnterStatus.AVAILABLE, partner.getStatus());
             assertNull(partner.getActiveOrderId());
         }
     }
@@ -220,8 +220,8 @@ class OrderDispatchTests {
             clock.advance(Duration.ofMinutes(31));
 
             assertFalse(system.timeoutScheduler.processTimeout(order.getOrderId()));
-            assertEquals(OrderStatus.PICKED_UP, order.getStatus());
-            assertEquals(PartnerStatus.BUSY, partner.getStatus());
+            assertEquals(OrderStauts.PICKED_UP, order.getStatus());
+            assertEquals(ParnterStatus.BUSY, partner.getStatus());
             assertEquals(order.getOrderId(), partner.getActiveOrderId());
         }
     }
@@ -276,12 +276,12 @@ class OrderDispatchTests {
                             partner.getPartnerId(), order.getOrderId())));
 
             assertEquals(1, results.stream().filter(Boolean::booleanValue).count());
-            if (order.getStatus() == OrderStatus.CANCELLED) {
-                assertEquals(PartnerStatus.AVAILABLE, partner.getStatus());
+            if (order.getStatus() == OrderStauts.CANCELLED) {
+                assertEquals(ParnterStatus.AVAILABLE, partner.getStatus());
                 assertNull(partner.getActiveOrderId());
             } else {
-                assertEquals(OrderStatus.PICKED_UP, order.getStatus());
-                assertEquals(PartnerStatus.BUSY, partner.getStatus());
+                assertEquals(OrderStauts.PICKED_UP, order.getStatus());
+                assertEquals(ParnterStatus.BUSY, partner.getStatus());
                 assertEquals(order.getOrderId(), partner.getActiveOrderId());
             }
         }
@@ -303,8 +303,8 @@ class OrderDispatchTests {
                     () -> system.timeoutScheduler.processTimeout(order.getOrderId()));
 
             assertEquals(1, results.stream().filter(Boolean::booleanValue).count());
-            assertEquals(OrderStatus.PICKED_UP, order.getStatus());
-            assertEquals(PartnerStatus.BUSY, partner.getStatus());
+            assertEquals(OrderStauts.PICKED_UP, order.getStatus());
+            assertEquals(ParnterStatus.BUSY, partner.getStatus());
             assertEquals(order.getOrderId(), partner.getActiveOrderId());
         }
     }
@@ -324,8 +324,8 @@ class OrderDispatchTests {
                             partner.getPartnerId(), order.getOrderId())),
                     () -> system.timeoutScheduler.processTimeout(order.getOrderId()));
 
-            assertEquals(OrderStatus.CANCELLED, order.getStatus());
-            assertEquals(PartnerStatus.AVAILABLE, partner.getStatus());
+            assertEquals(OrderStauts.CANCELLED, order.getStatus());
+            assertEquals(ParnterStatus.AVAILABLE, partner.getStatus());
             assertNull(partner.getActiveOrderId());
         }
     }
@@ -346,9 +346,9 @@ class OrderDispatchTests {
                             partner.getPartnerId(), order.getOrderId())));
 
             assertEquals(1, results.stream().filter(Boolean::booleanValue).count());
-            assertEquals(OrderStatus.DELIVERED, order.getStatus());
+            assertEquals(OrderStauts.DELIVERED, order.getStatus());
             assertEquals(1, partner.getCompletedDeliveries());
-            assertEquals(PartnerStatus.AVAILABLE, partner.getStatus());
+            assertEquals(ParnterStatus.AVAILABLE, partner.getStatus());
             assertNull(partner.getActiveOrderId());
         }
     }
@@ -375,11 +375,11 @@ class OrderDispatchTests {
                     });
 
             assertTrue(results.stream().allMatch(Boolean::booleanValue));
-            assertEquals(OrderStatus.CANCELLED, assigned.getStatus());
+            assertEquals(OrderStauts.CANCELLED, assigned.getStatus());
             assertNotNull(newOrder.get());
-            assertEquals(OrderStatus.ASSIGNED, newOrder.get().getStatus());
+            assertEquals(OrderStauts.ASSIGNED, newOrder.get().getStatus());
             assertEquals(newOrder.get().getOrderId(), partner.getActiveOrderId());
-            assertEquals(PartnerStatus.BUSY, partner.getStatus());
+            assertEquals(ParnterStatus.BUSY, partner.getStatus());
             assertEquals(0, system.dispatchService.getPendingOrderCount());
         }
     }
@@ -392,17 +392,17 @@ class OrderDispatchTests {
             List<Order> orders = submitOrdersConcurrently(system, customer, 100);
 
             long assignedOrders = orders.stream()
-                    .filter(order -> order.getStatus() == OrderStatus.ASSIGNED)
+                    .filter(order -> order.getStatus() == OrderStauts.ASSIGNED)
                     .count();
             assertEquals(1, assignedOrders);
             assertEquals(99, system.dispatchService.getPendingOrderCount());
-            assertEquals(PartnerStatus.BUSY, partner.getStatus());
+            assertEquals(ParnterStatus.BUSY, partner.getStatus());
             assertNotNull(partner.getActiveOrderId());
             Order assignedOrder = system.orderService.getOrder(partner.getActiveOrderId());
             assertEquals(partner.getPartnerId(), assignedOrder.getPartnerId());
-            assertEquals(OrderStatus.ASSIGNED, assignedOrder.getStatus());
+            assertEquals(OrderStauts.ASSIGNED, assignedOrder.getStatus());
             assertEquals(99, orders.stream()
-                    .filter(order -> order.getStatus() == OrderStatus.QUEUED)
+                    .filter(order -> order.getStatus() == OrderStauts.QUEUED)
                     .count());
         }
     }
@@ -418,12 +418,12 @@ class OrderDispatchTests {
             List<Order> orders = submitOrdersConcurrently(system, customer, 100);
 
             List<Order> assignedOrders = orders.stream()
-                    .filter(order -> order.getStatus() == OrderStatus.ASSIGNED)
+                    .filter(order -> order.getStatus() == OrderStauts.ASSIGNED)
                     .toList();
             assertEquals(10, assignedOrders.size());
             assertEquals(90, system.dispatchService.getPendingOrderCount());
             assertEquals(90, orders.stream()
-                    .filter(order -> order.getStatus() == OrderStatus.QUEUED)
+                    .filter(order -> order.getStatus() == OrderStauts.QUEUED)
                     .count());
 
             Set<String> assignedOrderIds = new HashSet<>();
@@ -435,7 +435,7 @@ class OrderDispatchTests {
             assertEquals(10, assignedPartnerIds.size());
 
             for (DeliveryPartner partner : partners) {
-                assertEquals(PartnerStatus.BUSY, partner.getStatus());
+                assertEquals(ParnterStatus.BUSY, partner.getStatus());
                 assertNotNull(partner.getActiveOrderId());
                 assertTrue(assignedOrderIds.contains(partner.getActiveOrderId()));
                 Order activeOrder = system.orderService.getOrder(partner.getActiveOrderId());
@@ -499,7 +499,7 @@ class OrderDispatchTests {
 
     private static class TestSystem implements AutoCloseable {
 
-        private final CustomerRepository customerRepository = new CustomerRepository();
+        private final CustomerRepositry customerRepository = new CustomerRepositry();
         private final PartnerRepository partnerRepository = new PartnerRepository();
         private final OrderRepository orderRepository = new OrderRepository();
         private final Clock clock;

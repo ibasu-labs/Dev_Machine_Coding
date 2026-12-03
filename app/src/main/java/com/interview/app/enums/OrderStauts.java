@@ -1,6 +1,6 @@
 package com.interview.app.enums;
 
-public enum OrderStatus {
+public enum OrderStauts {
     CREATED,
     QUEUED,
     ASSIGNED,

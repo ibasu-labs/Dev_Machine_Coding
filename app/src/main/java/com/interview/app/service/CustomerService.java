@@ -1,7 +1,7 @@
 package com.interview.app.service;
 
 import com.interview.app.model.Customer;
-import com.interview.app.repository.CustomerRepository;
+import com.interview.app.repository.CustomerRepositry;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,9 +10,9 @@ import java.util.NoSuchElementException;
 @Service
 public class CustomerService {
 
-    private final CustomerRepository customerRepository;
+    private final CustomerRepositry customerRepository;
 
-    public CustomerService(CustomerRepository customerRepository) {
+    public CustomerService(CustomerRepositry customerRepository) {
         this.customerRepository = customerRepository;
     }
 

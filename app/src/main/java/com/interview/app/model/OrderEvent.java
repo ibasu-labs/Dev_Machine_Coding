@@ -1,6 +1,6 @@
 package com.interview.app.model;
 
-import com.interview.app.enums.OrderStatus;
+import com.interview.app.enums.OrderStauts;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -9,11 +9,11 @@ public class OrderEvent {
 
     private final String eventId;
     private final String orderId;
-    private final OrderStatus eventType;
+    private final OrderStauts eventType;
     private final String description;
     private final Instant timestamp;
 
-    public OrderEvent(String orderId, OrderStatus eventType, String description) {
+    public OrderEvent(String orderId, OrderStauts eventType, String description) {
         if (orderId == null || orderId.isBlank()) {
             throw new IllegalArgumentException("Order ID must not be blank");
         }
@@ -38,7 +38,7 @@ public class OrderEvent {
         return orderId;
     }
 
-    public OrderStatus getEventType() {
+    public OrderStauts getEventType() {
         return eventType;
     }
 

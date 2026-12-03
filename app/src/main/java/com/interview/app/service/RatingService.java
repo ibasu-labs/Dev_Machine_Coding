@@ -1,6 +1,6 @@
 package com.interview.app.service;
 
-import com.interview.app.enums.OrderStatus;
+import com.interview.app.enums.OrderStauts;
 import com.interview.app.model.DeliveryPartner;
 import com.interview.app.model.Order;
 import com.interview.app.model.Rating;
@@ -41,7 +41,7 @@ public class RatingService {
         if (!order.getCustomerId().equals(customerId)) {
             throw new SecurityException("Customer does not own order " + orderId);
         }
-        if (order.getStatus() != OrderStatus.DELIVERED) {
+        if (order.getStatus() != OrderStauts.DELIVERED) {
             throw new IllegalStateException("Only delivered orders can be rated");
         }
 
