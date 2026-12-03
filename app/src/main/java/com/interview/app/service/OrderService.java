@@ -54,6 +54,9 @@ public class OrderService {
             }
             Order createdOrder = orderRepository.save(
                     new Order(customerId, itemId, itemName, clock.instant()));
+            OrderEvent creationEvent = createdOrder.getCreationEvent();
+            notificationService.record(creationEvent);
+            events.add(creationEvent);
             OrderEvent queuedEvent = createdOrder.queue();
             notificationService.record(queuedEvent);
             events.add(queuedEvent);

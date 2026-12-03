@@ -33,6 +33,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -59,7 +60,15 @@ class OrderDispatchTests {
             assertEquals(second.getOrderId(), partner.getActiveOrderId());
             assertEquals(ParnterStatus.BUSY, partner.getStatus());
             assertEquals(0, system.dispatchService.getPendingOrderCount());
-            assertEquals(3, system.orderService.getOrderEvents(first.getOrderId()).size());
+            assertIterableEquals(
+                    List.of(
+                            OrderStauts.CREATED,
+                            OrderStauts.QUEUED,
+                            OrderStauts.ASSIGNED,
+                            OrderStauts.CANCELLED),
+                    system.orderService.getOrderEvents(first.getOrderId()).stream()
+                            .map(OrderEvent::getEventType)
+                            .toList());
             assertThrows(
                     IllegalStateException.class,
                     () -> system.orderService.cancelOrder(

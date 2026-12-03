@@ -12,6 +12,7 @@ public class Order {
     private final String itemId;
     private final String itemName;
     private final Instant createdAt;
+    private final OrderEvent creationEvent;
     private String partnerId;
     private OrderStauts status;
     private Instant assignedAt;
@@ -32,6 +33,8 @@ public class Order {
         }
         this.createdAt = createdAt;
         this.status = OrderStauts.CREATED;
+        this.creationEvent = new OrderEvent(
+                orderId, OrderStauts.CREATED, "Order created", createdAt);
     }
 
     public synchronized OrderEvent queue() {
@@ -84,6 +87,10 @@ public class Order {
 
     private OrderEvent event(String description) {
         return new OrderEvent(orderId, status, description);
+    }
+
+    public OrderEvent getCreationEvent() {
+        return creationEvent;
     }
 
     private static String requireText(String value, String fieldName) {

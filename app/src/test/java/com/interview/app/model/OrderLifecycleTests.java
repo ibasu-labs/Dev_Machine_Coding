@@ -14,6 +14,8 @@ class OrderLifecycleTests {
         Order order = new Order("customer-1", "item-1", "Coffee");
 
         assertEquals(OrderStauts.CREATED, order.getStatus());
+        assertEquals(OrderStauts.CREATED, order.getCreationEvent().getEventType());
+        assertEquals(order.getCreatedAt(), order.getCreationEvent().getTimestamp());
         assertEquals(OrderStauts.QUEUED, order.queue().getEventType());
         assertEquals(OrderStauts.ASSIGNED, order.assignTo("partner-1").getEventType());
         assertNotNull(order.getAssignedAt());

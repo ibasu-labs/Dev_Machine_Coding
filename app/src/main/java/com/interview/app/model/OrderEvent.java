@@ -14,6 +14,11 @@ public class OrderEvent {
     private final Instant timestamp;
 
     public OrderEvent(String orderId, OrderStauts eventType, String description) {
+        this(orderId, eventType, description, Instant.now());
+    }
+
+    public OrderEvent(
+            String orderId, OrderStauts eventType, String description, Instant timestamp) {
         if (orderId == null || orderId.isBlank()) {
             throw new IllegalArgumentException("Order ID must not be blank");
         }
@@ -23,11 +28,14 @@ public class OrderEvent {
         if (description == null || description.isBlank()) {
             throw new IllegalArgumentException("Event description must not be blank");
         }
+        if (timestamp == null) {
+            throw new IllegalArgumentException("Event timestamp must not be null");
+        }
         this.eventId = UUID.randomUUID().toString();
         this.orderId = orderId;
         this.eventType = eventType;
         this.description = description.trim();
-        this.timestamp = Instant.now();
+        this.timestamp = timestamp;
     }
 
     public String getEventId() {
